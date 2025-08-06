@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <title>CRUD Inventaris</title>
+  <style>
+    body {
+      background-color: #1e1e2f;
+      font-family: 'Segoe UI', sans-serif;
+      color: #fff;
+      padding: 20px;
+    }
+    h1 { text-align: center; }
+    .search-box, .form-container { text-align: center; margin-bottom: 20px; }
+    .search-box input, .form-container input {
+      padding: 10px; border-radius: 5px; border: none; outline: none; font-size: 14px;
+    }
+    .search-box input { width: 60%; }
+    .form-container input { margin: 5px; width: 150px; }
+    .form-container button {
+      padding: 8px 15px; background: #4CAF50; color: white;
+      border: none; border-radius: 5px; cursor: pointer;
+    }
+    table {
+      width: 100%; border-collapse: collapse; background-color: #2e2e3e;
+      border-radius: 8px; overflow: hidden;
+    }
+    th, td {
+      padding: 12px; text-align: center;
+    }
+    th { background-color: #007bff; }
+    td { border-bottom: 1px solid #444; }
+  </style>
+</head>
+<body>
+
+  <h1>Inventaris CRUD</h1>
+
+  <div class="search-box">
+    <input type="text" id="search" placeholder="🔍 Cari nama atau kategori..." onkeyup="filterData()">
+  </div>
+
+  <div class="form-container">
+    <input type="text" id="nama" placeholder="Nama">
+    <input type="text" id="kategori" placeholder="Kategori">
+    <input type="number" id="jumlah" placeholder="Jumlah">
+    <input type="text" id="kondisi" placeholder="Kondisi">
+    <button onclick="tambahData()">Tambah</button>
+  </div>
+
+  <table>
+    <thead>
+      <tr>
+        <th>ID</th>
+        <th>Nama</th>
+        <th>Kategori</th>
+        <th>Jumlah</th>
+        <th>Kondisi</th>
+      </tr>
+    </thead>
+    <tbody id="data-body">
+      <!-- Data akan muncul di sini -->
+    </tbody>
+  </table>
+
+  <script>
+    const API_URL = "https://script.google.com/macros/s/AKfycbyLbaKD0JjpSdgLKZ9Gw3-6w6TM2nqFZBhUYRTw5qMsBgJtD22dEJjWLYdsKNNH7mFr-Q/exec";
+
+    function loadData() {
+      fetch(API_URL + "?action=read")
+        .then(res => res.json())
+        .then(data => {
+          const tbody = document.getElementById("data-body");
+          tbody.innerHTML = "";
+
+          if (Array.isArray(data)) {
+            data.forEach(item => {
+              let row = `
+                <tr>
+                  <td>${item.id}</td>
+                  <td>${item.nama}</td>
+                  <td>${item.kategori}</td>
+                  <td>${item.jumlah}</td>
+                  <td>${item.kondisi}</td>
+                </tr>`;
+              tbody.innerHTML += row;
+            });
+          } else {
+            tbody.innerHTML = `<tr><td colspan="5">Data tidak tersedia.</td></tr>`;
+          }
+        })
+        .catch(err => {
+          console.error("Gagal ambil data:", err);
+        });
+    }
+
+    function tambahData() {
+      const nama = document.getElementById("nama").value.trim();
+      const kategori = document.getElementById("kategori").value.trim();
+      const jumlah = document.getElementById("jumlah").value.trim();
+      const kondisi = document.getElementById("kondisi").value.trim();
+
+      if (!nama || !kategori || !jumlah || !kondisi) {
+        alert("Semua kolom harus diisi!");
+        return;
+      }
+
+      const formData = new FormData();
+      formData.append("action", "create");
+      formData.append("nama", nama);
+      formData.append("kategori", kategori);
+      formData.append("jumlah", jumlah);
+      formData.append("kondisi", kondisi);
+
+      fetch(API_URL, {
+        method: "POST",
+        body: formData
+      })
+      .then(res => res.text())
+      .then(() => {
+        loadData();
+        document.getElementById("nama").value = "";
+        document.getElementById("kategori").value = "";
+        document.getElementById("jumlah").value = "";
+        document.getElementById("kondisi").value = "";
+      });
+    }
+
+    function filterData() {
+      const input = document.getElementById("search").value.toLowerCase();
+      const rows = document.querySelectorAll("#data-body tr");
+
+      rows.forEach(row => {
+        const nama = row.cells[1].textContent.toLowerCase();
+        const kategori = row.cells[2].textContent.toLowerCase();
+        row.style.display = (nama.includes(input) || kategori.includes(input)) ? "" : "none";
+      });
+    }
+
+    window.onload = loadData;
+  </script>
+</body>
+</html>
